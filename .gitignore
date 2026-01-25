@@ -1,0 +1,5 @@
+letsencrypt/
+.*
+*.env
+!.gitignore
+!*.template

@@ -1,0 +1,17 @@
+http:
+  routers:
+    immich-router:
+      rule: Host(`photos.{{env "DOMAIN"}}`)
+      entryPoints:
+        - websecure
+      middlewares:
+        - crowdsec
+      service: immich
+      tls:
+        certResolver: le
+
+  services:
+    immich:
+      loadBalancer:
+        servers:
+          - url: http://{{env "IMMICH_IP"}}:2283

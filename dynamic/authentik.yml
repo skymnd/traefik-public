@@ -1,0 +1,22 @@
+http:
+  routers:
+    authentik-router:
+      rule: Host(`login.{{env "DOMAIN"}}`)
+      entryPoints:
+        - websecure
+      middlewares:
+        - crowdsec
+      service: authentik-pub
+      tls:
+        certResolver: le
+
+  services:
+    authentik-pub:
+      loadBalancer:
+        servers:
+          - url: http://{{env "AUTHENTIK_IP"}}:9000
+
+    authentik-pub-default-outpost:
+      loadBalancer:
+        servers:
+          - url: http://{{env "AUTHENTIK_IP"}}/outpost.goauthentik.io
