@@ -39,7 +39,7 @@ services:
       - logs:/var/log/traefik
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.dashboard.rule=Host(`traefik-public.${DOMAIN}`)"
+      - "traefik.http.routers.dashboard.rule=Host(`traefik-public.home.${DOMAIN}`)"
       - "traefik.http.routers.dashboard.entrypoints=websecure"
       - "traefik.http.routers.dashboard-auth.priority=10"
       - "traefik.http.routers.dashboard.service=api@internal"
