@@ -1,6 +1,6 @@
 services:
   traefik:
-    image: traefik:v3.6
+    image: traefik@sha256:6b9cbca6fac42ab0075f5437d8dc1685cfd188626d8d515839ea94f8b6271c42
     container_name: traefik
     command:
       - "--accesslog"
@@ -28,7 +28,7 @@ services:
       - "--metrics.prometheus.headerLabels.useragent=User-Agent"
       # Install plugin for crowdsec
       - "--experimental.plugins.bouncer.modulename=github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin"
-      - "--experimental.plugins.bouncer.version=v1.4.6"
+      - "--experimental.plugins.bouncer.version=v1.6.0"
     ports:
       - "443:443"
       - "8080:8080"
@@ -52,7 +52,7 @@ services:
     restart: always
 
   crowdsec:
-    image: crowdsecurity/crowdsec:v1.7.4
+    image: crowdsecurity/crowdsec@sha256:2f527c9bb8b367120eb08b82890aa912ce96bfa1ada93dda0721700e4b4e0dde
     container_name: "crowdsec"
     restart: unless-stopped
     environment:
