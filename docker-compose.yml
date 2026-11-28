@@ -1,6 +1,6 @@
 services:
   traefik:
-    image: traefik:v3.7.11@sha256:2b459431e350cfb7a5fd1a432f3bf7ad7787c36ef557c5344b8125e0489de589
+    image: traefik:v3.8.0@sha256:2e288bd466b23d4c62a76c89ddddb2965798b7a3f925aaa4400982b5028e7f92
     container_name: traefik
     command:
       - "--accesslog"
