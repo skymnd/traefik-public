@@ -3,3 +3,5 @@ letsencrypt/
 *.env
 !.gitignore
 !*.template
+!.gitea/
+!.gitea/**
