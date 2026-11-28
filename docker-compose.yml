@@ -29,7 +29,7 @@ services:
       - "--metrics.prometheus.headerLabels.useragent=User-Agent"
       # Install plugin for crowdsec
       - "--experimental.plugins.bouncer.modulename=github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin"
-      - "--experimental.plugins.bouncer.version=v1.7.1"
+      - "--experimental.plugins.bouncer.version=v1.8.2"
     ports:
       - "443:443"
       - "127.0.0.1:8080:8080"
