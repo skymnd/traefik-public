@@ -9,6 +9,10 @@ http:
       service: authentik-pub
       tls:
         certResolver: le
+        domains:
+          - main: '{{env "DOMAIN"}}'
+            sans:
+              - '*.{{env "DOMAIN"}}'
 
   services:
     authentik-pub:
