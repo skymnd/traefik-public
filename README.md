@@ -47,3 +47,9 @@ and then set up the
 [AppSec component](https://docs.crowdsec.net/docs/appsec/quickstart/traefik/).
 I also modified `profiles.yaml` to ban some repeat
 offenders for a bit longer.
+I also set up forwarded headers for Cloudflare IPs to pass the remote
+IPs/Netmasks to Crowdsec for making its decision.
+This has affected the Jellyfin networking config which now requires
+the same list of IPs/Netmasks to be passed to the `Remote IP address filter`
+field in the Networking section, as well as enabling
+`Allow remote connections to this server`.
