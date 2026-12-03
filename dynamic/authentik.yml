@@ -9,10 +9,6 @@ http:
       service: authentik-pub
       tls:
         certResolver: le
-        domains:
-          - main: login.{{env "DOMAIN"}}
-            sans:
-              - ldap.{{env "DOMAIN"}}
 
   services:
     authentik-pub:
