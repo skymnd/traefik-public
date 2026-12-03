@@ -9,6 +9,10 @@ http:
       service: immich
       tls:
         certResolver: le
+        domains:
+          - main: '{{env "DOMAIN"}}'
+            sans:
+              - '*.{{env "DOMAIN"}}'
 
   services:
     immich:
