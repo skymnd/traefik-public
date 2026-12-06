@@ -1,0 +1,30 @@
+http:
+  middlewares:
+    nextcloud-hsts:
+      headers:
+        forceSTSHeader: true
+        stsSeconds: 15552000
+        stsIncludeSubdomains: true
+        stsPreload: true
+
+  routers:
+    nextcloud-router:
+      rule: Host(`drive.{{env "HOMELAB_DOMAIN"}}`)
+      entryPoints:
+        - websecure
+      middlewares:
+        - nextcloud-hsts
+        - crowdsec
+      service: nextcloud
+      tls:
+        certResolver: le
+        domains:
+          - main: '{{env "DOMAIN"}}'
+            sans:
+              - '*.{{env "DOMAIN"}}'
+
+  services:
+    nextcloud:
+      loadBalancer:
+        servers:
+          - url: http://{{env "NEXTCLOUD_IP"}}:8080
