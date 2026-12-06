@@ -9,7 +9,7 @@ http:
 
   routers:
     nextcloud-router:
-      rule: Host(`docs.{{env "HOMELAB_DOMAIN"}}`)
+      rule: Host(`docs.{{env "DOMAIN"}}`)
       entryPoints:
         - websecure
       middlewares:
