@@ -53,7 +53,7 @@ services:
     restart: always
 
   crowdsec:
-    image: crowdsecurity/crowdsec:v1.8.2@sha256:2191029f82fce28971706f146cd0cde20a5d39dc9a0ccef7dfffc503d74bc707
+    image: crowdsecurity/crowdsec:v1.8.3@sha256:e89986940647f740f7ffd617e2d46d1a4032538bd1a9b3c24c94efb750093bda
     container_name: "crowdsec"
     restart: unless-stopped
     environment:
