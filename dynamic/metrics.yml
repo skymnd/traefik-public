@@ -1,0 +1,21 @@
+# Block /metrics on every host unless the client is on a private network.
+# Local clients do not match this router and fall through to the normal routers.
+http:
+  routers:
+    block-public-metrics:
+      rule: >-
+        PathPrefix(`/metrics`) &&
+        !ClientIP(`127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`)
+      priority: 100000
+      entryPoints:
+        - websecure
+      middlewares:
+        - metrics-deny
+      service: noop@internal
+      tls: {}
+  middlewares:
+    # Allow-list that no matched request satisfies, so the router always answers 403.
+    metrics-deny:
+      ipAllowList:
+        sourceRange:
+          - 127.0.0.1/32
