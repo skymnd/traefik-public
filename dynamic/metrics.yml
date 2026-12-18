@@ -5,7 +5,8 @@ http:
     block-public-metrics:
       rule: >-
         PathPrefix(`/metrics`) &&
-        !ClientIP(`127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`)
+        !(ClientIP(`127.0.0.0/8`) || ClientIP(`10.0.0.0/8`) ||
+          ClientIP(`172.16.0.0/12`) || ClientIP(`192.168.0.0/16`))
       priority: 100000
       entryPoints:
         - websecure
