@@ -13,6 +13,7 @@ jobs:
   deploy:
     uses: home/ansible/.gitea/workflows/deploy.yml@main
     with:
+      ntfy_url: ${{ vars.NTFY_URL }}
       deploy_host: ${{ vars.DEPLOY_HOST }}
       deploy_path: /home/md/traefik
       deploy_repository: ${{ vars.DEPLOY_REPOSITORY || 'https://gitea.{HOMELAB_DOMAIN}/home/traefik-public.git' }}
@@ -21,6 +22,7 @@ jobs:
       health_urls: http://127.0.0.1:8080/ping,http://127.0.0.1:8081/health
       health_delay: 45
     secrets:
+      ntfy_token: ${{ secrets.NTFY_TOKEN }}
       ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
       ssh_private_key_passphrase: ${{ secrets.SSH_PRIVATE_KEY_PASSPHRASE }}
       deploy_known_hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
