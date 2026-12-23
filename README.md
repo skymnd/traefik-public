@@ -86,8 +86,13 @@ whose client makes lots of requests that return 404. To watch a scenario
 for a few days before it bans anyone, put it in simulation mode and
 look at `cscli alerts list`:
 ```
-docker exec crowdsec cscli simulation enable --scenario crowdsecurity/http-probing
+docker exec crowdsec cscli simulation enable crowdsecurity/http-probing crowdsecurity/http-crawl-non_statics
+docker restart crowdsec   # needed for it to take effect, requests are blocked for a few seconds while AppSec starts
+docker exec crowdsec cscli simulation status
 ```
+Simulated alerts are listed by `cscli alerts list` but no ban is issued.
+Use `cscli simulation disable <scenario>` (and another restart) to turn a
+scenario back on.
 Private ranges and the Cloudflare CDN are whitelisted by the
 `crowdsecurity/whitelists` parser and the `cdn-whitelist` postoverflow.
 
