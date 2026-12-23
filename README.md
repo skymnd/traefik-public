@@ -56,8 +56,6 @@ I also modified `profiles.yaml` to ban some repeat
 offenders for a bit longer.
 I also set up forwarded headers for Cloudflare IPs to pass the remote
 IPs/Netmasks to Crowdsec for making its decision.
-Jellyfin needs a matching setting, see
-[the Jellyfin notes](../jellyfin/README.md#remote-ip-address-filter).
 
 ### What protects a request
 
@@ -82,17 +80,7 @@ Crowdsec reads two sources, `crowdsec/appsec.yaml` (AppSec) and
 scenarios). `docker exec crowdsec cscli metrics` should list both under
 Acquisition Metrics.
 The log-based scenarios can ban real users, for example a family member
-whose client makes lots of requests that return 404. To watch a scenario
-for a few days before it bans anyone, put it in simulation mode and
-look at `cscli alerts list`:
-```
-docker exec crowdsec cscli simulation enable crowdsecurity/http-probing crowdsecurity/http-crawl-non_statics
-docker restart crowdsec   # needed for it to take effect, requests are blocked for a few seconds while AppSec starts
-docker exec crowdsec cscli simulation status
-```
-Simulated alerts are listed by `cscli alerts list` but no ban is issued.
-Use `cscli simulation disable <scenario>` (and another restart) to turn a
-scenario back on.
+whose client makes lots of requests that return 404.
 Private ranges and the Cloudflare CDN are whitelisted by the
 `crowdsecurity/whitelists` parser and the `cdn-whitelist` postoverflow.
 
@@ -123,7 +111,7 @@ need `sudo`.
 | `traefik-access-log-rotate` | Sunday 04:00 | `scripts/rotate-traefik-access-log.sh`, keeps 3 gzipped weeks |
 | `crowdsec-digest` | Monday 08:00 | `scripts/crowdsec-digest.sh`, summary to ntfy (needs `jq`) |
 
-One-time install on the VM (the digest also needs `sudo apt install jq`):
+One-time install on the VM:
 ```
 sudo cp systemd/*.service systemd/*.timer /etc/systemd/system/
 sudo systemctl daemon-reload
