@@ -107,8 +107,10 @@ Offline tests: `scripts/tests/test-update-cloudflare-ips.sh`.
 ### Scheduled jobs
 
 Three systemd timers run weekly on the VM. The files in `systemd/` assume
-the stack lives in `/home/md/traefik` and runs as user `md` (which needs
-to be in the `docker` group), edit them if not.
+the stack lives in `/home/md/traefik` (edit them if not) and run as root,
+the same as the Ansible deploy, which checks out the repo and runs
+`docker compose` as root. That also means git commands in that directory
+need `sudo`.
 
 | Timer | When | What |
 |---|---|---|

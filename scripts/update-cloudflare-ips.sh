@@ -102,6 +102,8 @@ write_value() {
   tmp="$(mktemp "${file}.XXXXXX")"
   if [[ -f "$file" ]]; then
     chmod --reference="$file" "$tmp"
+    # Keep the owner when run as root (the timer), so md can still edit .env.
+    chown --reference="$file" "$tmp" 2>/dev/null || true
     awk -v var="$VAR" -v val="$value" '
       BEGIN { done = 0 }
       $0 ~ "^" var "=" { if (!done) { print var "=" val; done = 1 } ; next }
