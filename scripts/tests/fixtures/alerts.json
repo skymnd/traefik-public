@@ -1,0 +1,7 @@
+[
+  {"scenario": "crowdsecurity/http-probing", "source": {"ip": "203.0.113.5", "cn": "US"}, "decisions": [{"type": "ban", "value": "203.0.113.5"}]},
+  {"scenario": "crowdsecurity/http-probing", "source": {"ip": "203.0.113.5", "cn": "US"}, "decisions": [{"type": "ban", "value": "203.0.113.5"}]},
+  {"scenario": "crowdsecurity/vpatch-CVE-2024-0001", "source": {"ip": "198.51.100.7", "cn": "DE"}, "decisions": [{"type": "ban", "value": "198.51.100.7"}]},
+  {"scenario": "crowdsecurity/http-crawl-non_statics", "source": {"value": "192.0.2.44", "cn": "CN"}, "decisions": []},
+  {"scenario": "crowdsecurity/appsec-generic-test", "source": {"ip": "198.51.100.7"}, "decisions": null}
+]

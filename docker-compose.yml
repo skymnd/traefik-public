@@ -5,22 +5,20 @@ services:
     command:
       - "--accesslog"
       - "--accesslog.filepath=/var/log/traefik/access.log"
-      - "--api.dashboard=true"
-      - "--api.insecure=false"
       - "--ping=true"
       - "--certificatesresolvers.le.acme.email=${MD_EMAIL}"
       - "--certificatesresolvers.le.acme.storage=/letsencrypt/acme.json"
       - "--certificatesresolvers.le.acme.dnschallenge.provider=cloudflare"
       - "--entrypoints.websecure.address=:443"
       - "--entrypoints.websecure.http.tls=true"
+      # Runs on every router of this entrypoint: only Cloudflare/private
+      # peers are accepted, then CrowdSec. See dynamic/public-default.yml.
+      - "--entrypoints.websecure.http.middlewares=public-default@file"
       - "--entrypoints.websecure.transport.respondingTimeouts.readTimeout=600s"
       - "--entrypoints.websecure.transport.respondingTimeouts.idleTimeout=600s"
       - "--entrypoints.websecure.transport.respondingTimeouts.writeTimeout=600s"
       # Use the forwarded headers with Cloudflare IPs to show actual IPs to crowdsec
-      - "--entrypoints.websecure.forwardedheaders.trustedips=${CLOUDFLARE_IP_LIST}"
-      - "--providers.docker=true"
-      - "--providers.docker.exposedbydefault=false"
-      - "--providers.docker.network=proxy"
+      - "--entrypoints.websecure.forwardedheaders.trustedips=${CLOUDFLARE_IP_LIST:?set CLOUDFLARE_IP_LIST in .env}"
       - "--providers.file.directory=/dynamic"
       - "--providers.file.watch=true"
       - "--log.level=INFO"
@@ -34,30 +32,35 @@ services:
       - "443:443"
       - "8080:8080"
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./letsencrypt:/letsencrypt
       - ./dynamic:/dynamic:ro
       - logs:/var/log/traefik
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.dashboard.rule=Host(`traefik-public.home.${DOMAIN}`)"
-      - "traefik.http.routers.dashboard.entrypoints=websecure"
-      - "traefik.http.routers.dashboard-auth.priority=10"
-      - "traefik.http.routers.dashboard.service=api@internal"
-      - "traefik.http.routers.dashboard.tls.certResolver=le"
-      - "traefik.http.middlewares.dashboard-auth.basicauth.users=${TRAEFIK_USER_PASSWORD}"
-      - "traefik.http.routers.dashboard.middlewares=dashboard-auth@docker"
+      - plugins:/plugins-storage
+    environment:
+      CLOUDFLARE_IP_LIST: ${CLOUDFLARE_IP_LIST:?set CLOUDFLARE_IP_LIST in .env}
     env_file: "docker.env"
     networks:
       - proxy
     restart: always
+    # Hardening. If Traefik fails to start after changing these, remove the
+    # offending line (most likely cap_drop or read_only) and check
+    # `docker logs traefik`.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    read_only: true
+    tmpfs:
+      - /tmp
 
   crowdsec:
     image: crowdsecurity/crowdsec:v1.8.3@sha256:e89986940647f740f7ffd617e2d46d1a4032538bd1a9b3c24c94efb750093bda
     container_name: "crowdsec"
     restart: unless-stopped
     environment:
-      COLLECTIONS: crowdsecurity/traefik crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules crowdsecurity/http-cve crowdsecurity/base-http-scenarios crowdsecurity/http-cve
+      COLLECTIONS: crowdsecurity/traefik crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules crowdsecurity/http-cve crowdsecurity/base-http-scenarios
       APPSEC_CONFIGS: crowdsecurity/appsec-default
       CUSTOM_HOSTNAME: crowdsec
       # We need to register one api key per service we will use
@@ -67,13 +70,17 @@ services:
       - crowdsec-db:/var/lib/crowdsec/data/
       - crowdsec-config:/etc/crowdsec/
       - ./crowdsec/appsec.yaml:/etc/crowdsec/acquis.d/appsec.yaml
+      - ./crowdsec/traefik.yaml:/etc/crowdsec/acquis.d/traefik.yaml
       - ./crowdsec/profiles.yaml:/etc/crowdsec/profiles.yaml
       - /var/log/crowdsec/:/var/log/crowdsec/
     ports:
       - 127.0.0.1:8081:8080
       - 6060:6060
-    labels:
-      - "traefik.enable=false"
+    # Only no-new-privileges is applied here. The CrowdSec entrypoint writes to
+    # several paths, so cap_drop and read_only need to be tried on the VM one at
+    # a time, see the README.
+    security_opt:
+      - no-new-privileges:true
     networks:
       - proxy
 
@@ -83,5 +90,6 @@ networks:
 
 volumes:
   logs:
+  plugins:
   crowdsec-db:
   crowdsec-config:

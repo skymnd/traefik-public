@@ -4,8 +4,6 @@ http:
       rule: Host(`photos.{{env "DOMAIN"}}`)
       entryPoints:
         - websecure
-      middlewares:
-        - crowdsec
       service: immich
       tls:
         certResolver: le

@@ -1,0 +1,12 @@
+[Unit]
+Description=Refresh the Cloudflare IP ranges used by Traefik
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+# Edit User and the paths if the stack is deployed somewhere else. The user needs
+# access to the Docker socket (docker group) and write access to the stack directory.
+User=md
+WorkingDirectory=/home/md/traefik
+ExecStart=/home/md/traefik/scripts/update-cloudflare-ips.sh

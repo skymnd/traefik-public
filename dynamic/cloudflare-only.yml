@@ -1,0 +1,24 @@
+# Only accept connections whose TCP peer is Cloudflare or a private network.
+# ipAllowList without an ipStrategy matches the peer (remote) address, not
+# X-Forwarded-For, so it cannot be bypassed with a forged header.
+#
+# The Cloudflare ranges come from the CLOUDFLARE_IP_LIST environment variable
+# (comma separated, passed in by docker-compose from .env). That is the same
+# list used for forwardedheaders.trustedips, and scripts/update-cloudflare-ips.sh
+# keeps it current.
+http:
+  middlewares:
+    cloudflare-only:
+      ipAllowList:
+        sourceRange:
+          - 127.0.0.0/8
+          - 10.0.0.0/8
+          - 172.16.0.0/12
+          - 192.168.0.0/16
+          - ::1/128
+          - fc00::/7
+{{- range splitList "," (env "CLOUDFLARE_IP_LIST") }}
+{{- if trim . }}
+          - {{ trim . }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,5 @@
+# Applies to every router that does not set its own tls.options.
+tls:
+  options:
+    default:
+      minVersion: VersionTLS12

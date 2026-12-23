@@ -1,0 +1,13 @@
+[Unit]
+Description=Send the weekly CrowdSec digest to ntfy
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+# Edit User and the paths if the stack is deployed somewhere else. The user needs
+# access to the Docker socket (docker group) and write access to the stack directory.
+User=md
+WorkingDirectory=/home/md/traefik
+EnvironmentFile=-/home/md/traefik/digest.env
+ExecStart=/home/md/traefik/scripts/crowdsec-digest.sh

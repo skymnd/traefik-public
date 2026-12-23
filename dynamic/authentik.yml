@@ -4,8 +4,6 @@ http:
       rule: Host(`login.{{env "DOMAIN"}}`)
       entryPoints:
         - websecure
-      middlewares:
-        - crowdsec
       service: authentik-pub
       tls:
         certResolver: le

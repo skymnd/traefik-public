@@ -1,0 +1,11 @@
+# Applied to every router on the websecure entrypoint via
+# --entrypoints.websecure.http.middlewares=public-default@file, so a new
+# service file cannot forget to opt in. Order matters: reject traffic that does
+# not come from Cloudflare or a private network first, then run CrowdSec.
+http:
+  middlewares:
+    public-default:
+      chain:
+        middlewares:
+          - cloudflare-only@file
+          - crowdsec@file

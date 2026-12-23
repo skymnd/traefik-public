@@ -4,8 +4,6 @@ http:
       rule: Host(`media.{{env "DOMAIN"}}`)
       entryPoints:
         - websecure
-      middlewares:
-        - crowdsec
       service: jellyfin
       tls:
         certResolver: le
