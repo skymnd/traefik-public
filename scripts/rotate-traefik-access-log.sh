@@ -10,7 +10,7 @@ set -euo pipefail
 
 CONTAINER="${CONTAINER:-traefik}"
 LOG_DIR="${LOG_DIR:-/var/log/traefik}"
-KEEP="${KEEP:-8}"
+KEEP="${KEEP:-3}"
 
 docker exec -e "LOG_DIR=$LOG_DIR" -e "KEEP=$KEEP" "$CONTAINER" sh -eu -c '
   cd "$LOG_DIR"

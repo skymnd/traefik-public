@@ -120,7 +120,7 @@ need `sudo`.
 | Timer | When | What |
 |---|---|---|
 | `traefik-cloudflare-ips` | Sunday 03:30 | `scripts/update-cloudflare-ips.sh` |
-| `traefik-access-log-rotate` | Sunday 04:00 | `scripts/rotate-traefik-access-log.sh`, keeps 8 gzipped weeks |
+| `traefik-access-log-rotate` | Sunday 04:00 | `scripts/rotate-traefik-access-log.sh`, keeps 3 gzipped weeks |
 | `crowdsec-digest` | Monday 08:00 | `scripts/crowdsec-digest.sh`, summary to ntfy (needs `jq`) |
 
 One-time install on the VM (the digest also needs `sudo apt install jq`):
