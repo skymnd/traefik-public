@@ -137,6 +137,15 @@ Offline test: `scripts/tests/test-crowdsec-digest.sh`.
 
 `dynamic/tls.yml` sets TLS 1.2 as the minimum version. TLS 1.3 only
 would cut off older Android, TV and sync clients.
+It also sets `sniStrict: true`, so a handshake whose SNI matches no
+certificate is refused instead of being given Traefik's default
+certificate. Both Cloudflare and LAN clients send the hostname.
+
+### Authentik admin UI
+`dynamic/authentik.yml` has an `authentik-admin-block` router that answers
+403 for `login.<domain>/if/admin` unless the client is on a private network.
+It reuses the always-deny `metrics-deny` middleware from `dynamic/metrics.yml`.
+Login and the other flows stay public.
 
 ### Container hardening
 
@@ -186,6 +195,7 @@ volume at start-up.
 - `docker inspect traefik --format '{{json .Mounts}}'` has no
   `docker.sock`.
 - `openssl s_client -connect host:443 -tls1_1` fails, `-tls1_2` works.
+- `openssl s_client -connect <public-ip>:443` (no SNI) fails the handshake.
 - Prometheus shows the `traefik_public` and `crowdsec` targets as up.
 - The deploy workflow finishes with its health checks green.
 - `docker exec traefik ls /var/log/traefik` after a rotation shows a fresh
