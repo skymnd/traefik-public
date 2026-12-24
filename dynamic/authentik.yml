@@ -1,20 +1,22 @@
 http:
   routers:
+    # DISABLED: blocks /if/admin for non-private clients, which also locks out
+    # admin access that does not come from the LAN. Uncomment to enable.
     # The admin UI is only reachable from private networks. Public requests
     # to /if/admin get a 403 from the same always-deny middleware used for
     # /metrics (dynamic/metrics.yml). Normal login flows are unaffected.
-    authentik-admin-block:
-      rule: >-
-        Host(`login.{{env "DOMAIN"}}`) && PathPrefix(`/if/admin`) &&
-        !(ClientIP(`127.0.0.0/8`) || ClientIP(`10.0.0.0/8`) ||
-          ClientIP(`172.16.0.0/12`) || ClientIP(`192.168.0.0/16`))
-      priority: 100000
-      entryPoints:
-        - websecure
-      middlewares:
-        - metrics-deny@file
-      service: noop@internal
-      tls: {}
+    # authentik-admin-block:
+    #   rule: >-
+    #     Host(`login.{{env "DOMAIN"}}`) && PathPrefix(`/if/admin`) &&
+    #     !(ClientIP(`127.0.0.0/8`) || ClientIP(`10.0.0.0/8`) ||
+    #       ClientIP(`172.16.0.0/12`) || ClientIP(`192.168.0.0/16`))
+    #   priority: 100000
+    #   entryPoints:
+    #     - websecure
+    #   middlewares:
+    #     - metrics-deny@file
+    #   service: noop@internal
+    #   tls: {}
     
     authentik-router:
       rule: Host(`login.{{env "DOMAIN"}}`)

@@ -142,8 +142,10 @@ certificate is refused instead of being given Traefik's default
 certificate. Both Cloudflare and LAN clients send the hostname.
 
 ### Authentik admin UI
-`dynamic/authentik.yml` has an `authentik-admin-block` router that answers
-403 for `login.<domain>/if/admin` unless the client is on a private network.
+`dynamic/authentik.yml` has an `authentik-admin-block` router, currently
+commented out because it also blocks admin access from outside the LAN. When nextcloud oidc has been updated, the DNS rule
+for accessing within the LAN can be turned back on.
+When enabled it answers 403 for `login.<domain>/if/admin` unless the client is on a private network.
 It reuses the always-deny `metrics-deny` middleware from `dynamic/metrics.yml`.
 Login and the other flows stay public.
 
