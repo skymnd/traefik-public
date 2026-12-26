@@ -16,4 +16,4 @@ http:
     immich:
       loadBalancer:
         servers:
-          - url: http://{{env "IMMICH_HOST"}}:2283
+          - url: http://immich.home.arpa:2283
