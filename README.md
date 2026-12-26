@@ -198,7 +198,7 @@ volume at start-up.
   `docker.sock`.
 - `openssl s_client -connect host:443 -tls1_1` fails, `-tls1_2` works.
 - `openssl s_client -connect <public-ip>:443` (no SNI) fails the handshake.
-- Prometheus shows the `traefik_public` and `crowdsec` targets as up.
+- Prometheus shows the `traefik-public` and `crowdsec` targets as up.
 - The deploy workflow finishes with its health checks green.
 - `docker exec traefik ls /var/log/traefik` after a rotation shows a fresh
   `access.log` and `access.log.1.gz`, and `cscli metrics` keeps counting lines.

@@ -16,4 +16,4 @@ http:
     jellyfin:
       loadBalancer:
         servers:
-          - url: http://{{env "JELLYFIN_IP"}}:8096
+          - url: http://{{env "JELLYFIN_HOST"}}:8096

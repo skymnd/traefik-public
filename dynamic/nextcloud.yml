@@ -26,4 +26,4 @@ http:
     nextcloud:
       loadBalancer:
         servers:
-          - url: http://{{env "NEXTCLOUD_IP"}}:8080
+          - url: http://{{env "NEXTCLOUD_HOST"}}:8080

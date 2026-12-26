@@ -34,9 +34,9 @@ http:
     authentik-pub:
       loadBalancer:
         servers:
-          - url: http://{{env "AUTHENTIK_IP"}}:9000
+          - url: http://{{env "AUTHENTIK_HOST"}}:9000
 
     authentik-pub-default-outpost:
       loadBalancer:
         servers:
-          - url: http://{{env "AUTHENTIK_IP"}}/outpost.goauthentik.io
+          - url: http://{{env "AUTHENTIK_HOST"}}/outpost.goauthentik.io
