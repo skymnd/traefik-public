@@ -1,0 +1,18 @@
+http:
+  routers:
+    ntfy-router:
+      rule: Host(`notifications.{{env "HOMELAB_DOMAIN"}}`)
+      entryPoints:
+        - websecure
+      service: ntfy
+      tls:
+        certResolver: le
+        domains:
+          - main: '{{env "DOMAIN"}}'
+            sans:
+              - '*.{{env "DOMAIN"}}'
+  services:
+    ntfy:
+      loadBalancer:
+        servers:
+          - url: http://ntfy.home.arpa
