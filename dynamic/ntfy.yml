@@ -1,7 +1,7 @@
 http:
   routers:
     ntfy-router:
-      rule: Host(`notifications.{{env "HOMELAB_DOMAIN"}}`)
+      rule: Host(`notifications.{{env "DOMAIN"}}`)
       entryPoints:
         - websecure
       service: ntfy
