@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Refresh CLOUDFLARE_IP_LIST in .env from Cloudflare's published ranges.
 #
-# That one variable feeds both forwardedheaders.trustedips (docker-compose.yml)
-# and the cloudflare-only allow list (dynamic/cloudflare-only.yml). trustedips is
+# That variable feeds forwardedheaders.trustedips (docker-compose.yml).
+# trustedips is
 # static configuration, so Traefik is recreated when the list changes. If the
 # new Traefik does not answer /ping, the old .env is restored and Traefik is
 # recreated again.

@@ -1,0 +1,16 @@
+# Locally-managed Cloudflare tunnel. See the "Cloudflare tunnel" section of
+# the README for creating the tunnel and credentials.json.
+#
+# The tunnel UUID is not in this file: docker-compose.yml passes TUNNEL_ID
+# from .env as the argument to `tunnel run`. The credentials file is the
+# secret and is not in git.
+credentials-file: /etc/cloudflared/credentials.json
+
+ingress:
+  # Everything goes to Traefik, which does the hostname routing. No hostname
+  # is listed here, so no domain is needed in this file.
+  - service: https://traefik:443
+    originRequest:
+      # websecure is TLS-only with sniStrict, so the SNI has to match a
+      # certificate.
+      matchSNItoHost: true

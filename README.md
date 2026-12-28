@@ -7,8 +7,54 @@ Traefik is a reverse-proxy and the
 pretty good and can explain a bit more about what that
 means.
 This traefik instance is reachable from the internet through
-Cloudflare (my router forwards port 443 to it) and is deployed
-using the service in the `docker-compose.yml` file.
+a Cloudflare tunnel (the `cloudflared` service next to it, no port forward on
+my router) and is deployed using the services in the `docker-compose.yml` file.
+
+## Cloudflare tunnel
+
+`cloudflared` makes an outbound connection to Cloudflare and sends every
+request on to `https://traefik:443` on the `proxy` network. The tunnel is
+locally managed: `cloudflared/config.yml` is in git, the credentials file
+`cloudflared/credentials.json` is not (it is gitignored). The config has a
+single catch-all rule, Traefik still decides which service gets a request.
+`matchSNItoHost` sets the TLS SNI to the request host, which `sniStrict`
+needs, and certificate verification stays on.
+
+Traefik still publishes 443 so LAN clients can reach it directly.
+
+### One-time setup
+
+On any machine with `cloudflared` installed:
+```
+cloudflared tunnel login
+cloudflared tunnel create homelab-traefik
+```
+1. Put the printed tunnel UUID in `.env` as `TUNNEL_ID` (not committed).
+2. Copy `~/.cloudflared/<UUID>.json` to `cloudflared/credentials.json` on the
+   VM (inside the checkout). Create the file before the first
+   `docker compose up`, otherwise Docker makes a directory with that name.
+   `chmod 600` it.
+3. Point DNS at the tunnel. Each hostname (or the wildcard) becomes a proxied
+   CNAME to `<UUID>.cfargotunnel.com`:
+   `cloudflared tunnel route dns homelab-traefik '*.domain.tld'`, or edit
+   the record in the Cloudflare dashboard. This replaces the existing A
+   records that pointed at my public IP.
+4. Deploy. `docker compose ps` should show `cloudflared` as healthy and the
+   Zero Trust dashboard (Networks, Tunnels) shows the tunnel as healthy.
+
+The `proxy` network has a pinned subnet (`172.30.0.0/24`) because
+`forwardedheaders.trustedips` has to trust the tunnel's connections, see
+the CrowdSec section. Docker can't change the subnet of an existing network,
+so the first deploy of this version needs `docker compose down` followed by
+`up -d` (the network is recreated).
+
+### Rolling back
+
+Re-add the router's 443 forward and change the DNS records back to A records
+for the public IP. `cloudflared` can stay stopped (`docker compose stop
+cloudflared`). The `cloudflare-only` allow list was removed with the tunnel;
+restore it from git history (`dynamic/cloudflare-only.yml`) if the origin is
+exposed directly again.
 
 ## Let's Encrypt
 
@@ -54,8 +100,13 @@ and then set up the
 [AppSec component](https://docs.crowdsec.net/docs/appsec/quickstart/traefik/).
 I also modified `profiles.yaml` to ban some repeat
 offenders for a bit longer.
-I also set up forwarded headers for Cloudflare IPs to pass the remote
-IPs/Netmasks to Crowdsec for making its decision.
+I also set up forwarded headers to pass the remote IPs/Netmasks to
+Crowdsec for making its decision. Requests now arrive from `cloudflared` on
+the `proxy` network, so Traefik trusts that subnet (`172.30.0.0/24`) as well as
+the Cloudflare ranges. If the subnet were not trusted, Traefik would replace
+`X-Forwarded-For` with the cloudflared container's address, Crowdsec would
+see only a private IP (which it whitelists) and stop banning anyone. Only
+Traefik, Crowdsec and cloudflared are on that network.
 
 ### What protects a request
 
@@ -64,16 +115,10 @@ puts the `public-default` chain in front of every router, so a new file
 in `dynamic/` is protected without remembering to add anything. Don't add `crowdsec` to a router as
 well, that would run AppSec twice per request. The chain does:
 
-1. `cloudflare-only` (`dynamic/cloudflare-only.yml`): an `ipAllowList` that
-   accepts the TCP peer only if it is a Cloudflare range or a private
-   network. My router can't filter by source IP, so this is what stops
-   people connecting straight to the origin and skipping Cloudflare.
-   It checks the peer address, not `X-Forwarded-For`, so a forged header
-   doesn't help. Other Cloudflare customers can still reach the origin
-   through Cloudflare, so the host-based routing and Crowdsec stay in place.
-   To roll it back, remove `cloudflare-only@file` from
-   `dynamic/public-default.yml`.
-2. `crowdsec` (`dynamic/crowdsec.yml`): the bouncer plus AppSec.
+1. `crowdsec` (`dynamic/crowdsec.yml`): the bouncer plus AppSec.
+
+There is no source-IP allow list any more. Nothing forwards port 443 from the
+router, so the origin can only be reached from the LAN or through the tunnel.
 
 Crowdsec reads two sources, `crowdsec/appsec.yaml` (AppSec) and
 `crowdsec/traefik.yaml` (the Traefik access log, for the log-based
@@ -86,8 +131,11 @@ Private ranges and the Cloudflare CDN are whitelisted by the
 
 ### Cloudflare IP list
 
-`CLOUDFLARE_IP_LIST` in `.env` (comma separated) is the single source for
-`forwardedheaders.trustedips` and for the allow list above.
+`CLOUDFLARE_IP_LIST` in `.env` (comma separated) is the source for the
+Cloudflare part of `forwardedheaders.trustedips` (the tunnel subnet is added
+in `docker-compose.yml`). With the tunnel these ranges are only needed if
+Cloudflare ever connects to Traefik directly, so this list and its timer can
+be dropped later.
 `scripts/update-cloudflare-ips.sh` refreshes it from
 `https://www.cloudflare.com/ips-v4` and `ips-v6`. It refuses empty,
 malformed or suspiciously short answers, leaves `.env` alone when
@@ -190,14 +238,15 @@ volume at start-up.
 - A burst of probes against a real hostname
   (`for i in $(seq 1 30); do curl -s -o /dev/null https://host/nonexistent-$i; done`,
   from outside the whitelisted ranges) shows up in `cscli alerts list`.
-- The Traefik access log shows real client IPs, not Cloudflare's.
-- From a network that is not Cloudflare or private (a phone on mobile data):
-  `curl -vk --resolve host:443:<public-ip> https://host/` returns 403, while
-  `https://host/` through Cloudflare works. From the LAN both work.
+- The Traefik access log shows real client IPs, not Cloudflare's and not
+  `172.30.0.x`. If it shows `172.30.0.x`, the tunnel subnet is not trusted.
+- `docker compose ps` shows `cloudflared` healthy, and from outside the LAN
+  (a phone on mobile data) `curl -m 5 https://<public-ip>` gets no answer
+  while `https://host/` works.
 - `docker inspect traefik --format '{{json .Mounts}}'` has no
   `docker.sock`.
 - `openssl s_client -connect host:443 -tls1_1` fails, `-tls1_2` works.
-- `openssl s_client -connect <public-ip>:443` (no SNI) fails the handshake.
+- `openssl s_client -connect <vm-lan-ip>:443` (no SNI) fails the handshake.
 - Prometheus shows the `traefik-public` and `crowdsec` targets as up.
 - The deploy workflow finishes with its health checks green.
 - `docker exec traefik ls /var/log/traefik` after a rotation shows a fresh

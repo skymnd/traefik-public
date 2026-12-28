@@ -1,4 +1,5 @@
 letsencrypt/
+cloudflared/credentials.json
 .*
 *.env
 !.gitignore
