@@ -1,0 +1,29 @@
+http:
+  middlewares:
+    mealie-hsts:
+      headers:
+        forceSTSHeader: true
+        stsSeconds: 15552000
+        stsIncludeSubdomains: true
+        stsPreload: true
+
+  routers:
+    mealie-router:
+      rule: Host(`recipes.{{env "DOMAIN"}}`)
+      entryPoints:
+        - websecure
+      middlewares:
+        - mealie-hsts
+      service: mealie
+      tls:
+        certResolver: le
+        domains:
+          - main: '{{env "DOMAIN"}}'
+            sans:
+              - '*.{{env "DOMAIN"}}'
+
+  services:
+    mealie:
+      loadBalancer:
+        servers:
+          - url: http://mealie.home.arpa:9000
